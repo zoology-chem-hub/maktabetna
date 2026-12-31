@@ -9,6 +9,7 @@
 <style>
 :root{--wine:#5a0a14;--deep:#24040a;--card:#3a0811;--gold:#c09a3e;--light:#ecd694;--text:#f7ecd9;--muted:#cdb39a}
 *{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
 body{font-family:Tajawal,sans-serif;color:var(--text);background:radial-gradient(ellipse at top,#6e0f1c,var(--deep) 70%) fixed;min-height:100vh;line-height:1.7}
 .wrap{max-width:980px;margin:auto;padding:16px}
 header{text-align:center;padding:30px 0 20px;position:relative}
@@ -54,7 +55,7 @@ footer{text-align:center;padding:30px 0}
 </header>
 <div id="demo" class="demo" hidden>وضع المعاينة: أي تعديل هنا مش بيتحفظ. ربطي الموقع بـ Supabase علشان يشتغل بجد.</div>
 <main id="app"><p class="empty">لحظة واحدة...</p></main>
-<footer><button id="auth" class="small">دخول الأدمن</button></footer>
+<footer><button id="auth" class="small" hidden>دخول الأدمن</button></footer>
 </div>
 <dialog id="dlg"><form id="form"></form></dialog>
 <div id="toast"></div>
@@ -89,11 +90,20 @@ $("#demo").hidden = !demo;
 function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(t.timer);t.timer=setTimeout(()=>t.style.display="none",3500)}
 function check(r){if(r.error)throw r.error;return r}
 
+function syncAuthBtn(){
+  const authBtn = $("#auth");
+  if(!authBtn) return;
+  authBtn.textContent = admin ? "تسجيل الخروج" : "دخول الأدمن";
+  const show = admin || location.hash === "#admin";
+  authBtn.hidden = !show;
+  authBtn.style.display = show ? "" : "none";
+}
+
 async function load(){
   if(!demo){
     try{
       for(const t of Object.keys(data)) data[t]=check(await sb.from(t).select("*").order("created_at")).data;
-    }catch(e){$("#app").innerHTML='<p class="empty">حصلت مشكلة في التحميل، جربي تاني.</p>';return toast(e.message)}
+    }catch(e){$("#app").innerHTML='<p class="empty">حصلت مشكلة في التحميل، جربي تاني.</p>';toast(e.message)}
   }
   render();
 }
@@ -103,7 +113,7 @@ const btn=(act,id,label,cls="small")=>`<button type="button" class="${cls}" data
 const tools=(kind,id)=>admin?`<span>${btn("edit-"+kind,id,"تعديل")} ${btn("del-"+kind,id,"حذف")}</span>`:"";
 
 function render(){
-  $("#auth").textContent = admin ? "تسجيل الخروج" : "دخول الأدمن";
+  syncAuthBtn();
   const s = data.subjects.find(x=>x.id==current);
   if(!s){
     current=null;
@@ -241,9 +251,13 @@ $("#app").onkeydown=e=>{if(e.key=="Enter"&&e.target.matches(".subject"))e.target
 /* ---------- دخول الأدمن ---------- */
 async function setSession(session){
   admin=false;
-  if(session){const r=await sb.rpc("is_admin");admin=r.data===true}
+  try{
+    if(session){const r=await sb.rpc("is_admin");admin=r.data===true}
+  }catch(_){admin=false}
   render();
 }
+window.addEventListener("hashchange", syncAuthBtn);
+document.addEventListener("DOMContentLoaded", syncAuthBtn);
 $("#auth").onclick=async()=>{
   if(admin){ if(demo){admin=false;return render()} await sb.auth.signOut(); return setSession(null) }
   if(demo){admin=true;toast("أدمن (معاينة)");return render()}
@@ -254,7 +268,14 @@ $("#auth").onclick=async()=>{
   });
 };
 
-(async()=>{ await load(); if(!demo) await setSession((await sb.auth.getSession()).data.session) })();
+(async()=>{
+  syncAuthBtn();
+  await load();
+  if(!demo){
+    try{ await setSession((await sb.auth.getSession()).data.session) }
+    catch(_){ syncAuthBtn() }
+  }
+})();
 </script>
 </body>
 </html>
