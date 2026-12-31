@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#3d060d">
+<title>مكتبتنا</title>
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--wine:#5a0a14;--deep:#24040a;--card:#3a0811;--gold:#c09a3e;--light:#ecd694;--text:#f7ecd9;--muted:#cdb39a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Tajawal,sans-serif;color:var(--text);background:radial-gradient(ellipse at top,#6e0f1c,var(--deep) 70%) fixed;min-height:100vh;line-height:1.7}
+.wrap{max-width:980px;margin:auto;padding:16px}
+header{text-align:center;padding:30px 0 20px;position:relative}
+h1{font-family:'Aref Ruqaa',serif;font-size:clamp(2.2rem,9vw,3.6rem);background:linear-gradient(#f6e3a6,#a77f27);-webkit-background-clip:text;background-clip:text;color:transparent}
+.orn{display:flex;align-items:center;gap:10px;justify-content:center;color:var(--gold)}
+.orn:before,.orn:after{content:"";height:1px;width:70px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.sub{color:var(--muted)}
+h2{font-family:'Aref Ruqaa',serif;color:var(--light);margin:8px 0 14px;font-size:1.8rem}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.box{background:linear-gradient(160deg,#4a0a15,#2d050c);border:1px solid #c09a3e66;border-radius:16px;box-shadow:0 8px 24px #0006,inset 0 0 0 3px #24040a,inset 0 0 0 4px #c09a3e33;padding:16px}
+.subject{cursor:pointer;text-align:center;padding:24px 10px;transition:.2s}
+.subject:hover{transform:translateY(-3px);border-color:var(--light)}
+.icon{font-size:2.4rem;display:block}
+button,.btn{font:700 .95rem Tajawal,sans-serif;border:1px solid var(--gold);border-radius:30px;padding:8px 18px;cursor:pointer;background:transparent;color:var(--light);text-decoration:none;display:inline-block}
+.gold{background:linear-gradient(#ecd28a,#a9822b);color:#2b0409;border:0}
+.small{padding:4px 12px;font-size:.82rem}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 0 14px}
+.tabs button{white-space:nowrap}
+.item{margin-bottom:12px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.name{font-weight:700;overflow-wrap:anywhere}
+.pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.meta{color:var(--muted);font-size:.85rem}
+.empty{text-align:center;color:var(--muted);padding:36px 10px}
+.opt{display:block;width:100%;text-align:right;margin-top:8px;border-radius:12px;color:var(--text);font-weight:500}
+.right{background:#1f5c34!important;border-color:#72d692!important}
+.wrong{background:#8d1b22!important;border-color:#ff8a8a!important}
+dialog{margin:auto;width:min(440px,92vw);max-height:90vh;background:var(--card);color:var(--text);border:1px solid var(--gold);border-radius:18px;padding:20px}
+dialog::backdrop{background:#000b}
+label{display:block;margin:10px 0 4px;color:var(--light)}
+input,textarea,select{width:100%;font:1rem Tajawal,sans-serif;padding:10px;border-radius:10px;border:1px solid #c09a3e77;background:#1d0307;color:var(--text)}
+footer{text-align:center;padding:30px 0}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--light);color:#2b0409;padding:8px 20px;border-radius:20px;font-weight:700;display:none;z-index:9;max-width:92vw;text-align:center}
+.demo{margin-bottom:14px;border:1px dashed var(--gold);border-radius:10px;padding:8px;text-align:center;font-size:.85rem;color:var(--light)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1 id="title"></h1>
+  <div class="orn">✦</div>
+  <p class="sub" id="slogan"></p>
+</header>
+<div id="demo" class="demo" hidden>وضع المعاينة: أي تعديل هنا مش بيتحفظ. ربطي الموقع بـ Supabase علشان يشتغل بجد.</div>
+<main id="app"><p class="empty">لحظة واحدة...</p></main>
+<footer><button id="auth" class="small">دخول الأدمن</button></footer>
+</div>
+<dialog id="dlg"><form id="form"></form></dialog>
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ========= الإعدادات: عدلي السطور دي بس ========= */
+const SITE_NAME    = "مكتبتنا";
+const SLOGAN       = "وقل ربِّ زدني علمًا";
+const SUPABASE_URL = "https://flpbtneqygsiypuweahc.supabase.co";   // Project URL
+const SUPABASE_KEY = "sb_publishable_4ecRA-IZlMTfz-9-M-SlNg__lcAds4P";   // Publishable key (أو anon key) - مش الـ secret
+/* ================================================ */
+
+const demo = !SUPABASE_URL || !SUPABASE_KEY;
+const sb = demo ? null : supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const TABS = {theory:"📘 نظري", practical:"🧪 عملي", exam:"📝 امتحانات", lessons:"💡 شروحات", questions:"❓ أسئلة"};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let admin = false, current = null, tab = "theory", answers = {};
+let data = {subjects:[], files:[], lessons:[], questions:[]};
+if (demo) data = {
+  subjects:[{id:"1",name:"مادة تجريبية",icon:"📚"}],
+  files:[],
+  lessons:[{id:"l1",subject_id:"1",title:"شرح تجريبي",body:"هنا بتكتبي الشرح بتاعك.",link:""}],
+  questions:[{id:"q1",subject_id:"1",question:"كام يوم في الأسبوع؟",options:["خمسة","سبعة","تسعة"],correct:1,note:"الأسبوع سبعة أيام."}]
+};
+
+$("#title").textContent = document.title = SITE_NAME;
+$("#slogan").textContent = SLOGAN;
+$("#demo").hidden = !demo;
+
+function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(t.timer);t.timer=setTimeout(()=>t.style.display="none",3500)}
+function check(r){if(r.error)throw r.error;return r}
+
+async function load(){
+  if(!demo){
+    try{
+      for(const t of Object.keys(data)) data[t]=check(await sb.from(t).select("*").order("created_at")).data;
+    }catch(e){$("#app").innerHTML='<p class="empty">حصلت مشكلة في التحميل، جربي تاني.</p>';return toast(e.message)}
+  }
+  render();
+}
+
+/* ---------- العرض ---------- */
+const btn=(act,id,label,cls="small")=>`<button type="button" class="${cls}" data-act="${act}" data-id="${esc(id)}">${label}</button>`;
+const tools=(kind,id)=>admin?`<span>${btn("edit-"+kind,id,"تعديل")} ${btn("del-"+kind,id,"حذف")}</span>`:"";
+
+function render(){
+  $("#auth").textContent = admin ? "تسجيل الخروج" : "دخول الأدمن";
+  const s = data.subjects.find(x=>x.id==current);
+  if(!s){
+    current=null;
+    $("#app").innerHTML = `<div class="row"><h2>المواد</h2>${admin?btn("add-subject","","+ مادة جديدة","gold"):""}</div>`+
+      (data.subjects.length ? `<div class="grid">${data.subjects.map(x=>`
+        <div class="box subject" data-act="open" data-id="${esc(x.id)}" tabindex="0" role="button">
+          <span class="icon">${esc(x.icon||"📚")}</span><div class="name">${esc(x.name)}</div>${tools("subject",x.id)}
+        </div>`).join("")}</div>` : '<p class="empty">لسه مفيش مواد ✨</p>');
+    return;
+  }
+  const isFile = ["theory","practical","exam"].includes(tab);
+  const list = (isFile ? data.files.filter(f=>f.category==tab) : data[tab]).filter(x=>x.subject_id==current);
+  let html = `<div class="row">${btn("home","","→ كل المواد")}</div>
+    <h2>${esc(s.icon||"📚")} ${esc(s.name)}</h2>
+    <nav class="tabs">${Object.entries(TABS).map(([k,v])=>btn("tab",k,v,k==tab?"gold":"")).join("")}</nav>`;
+  if(admin) html += `<p class="item">${btn("add-"+(isFile?"file":tab.slice(0,-1)),"",isFile?"+ رفع ملفات":tab=="lessons"?"+ شرح جديد":"+ سؤال جديد","gold")}</p>`;
+  if(tab=="questions" && list.length){
+    const done=list.filter(q=>q.id in answers), ok=done.filter(q=>answers[q.id]==q.correct);
+    html += `<div class="row item"><span>نتيجتك: ${ok.length} من ${list.length}</span>${btn("reset","","🔁 من الأول")}</div>`;
+  }
+  html += list.map((x,i)=>{
+    if(isFile) return `<div class="box item row"><div><div class="name">📄 ${esc(x.name)}</div><div class="meta">${size(x.size)}</div></div>
+      <span>${btn("download",x.id,"⬇ تحميل","small gold")} ${tools("file",x.id)}</span></div>`;
+    if(tab=="lessons") return `<div class="box item"><div class="row"><span class="name">${esc(x.title)}</span>${tools("lesson",x.id)}</div>
+      <p class="pre">${esc(x.body)}</p>${/^https?:\/\//i.test(x.link||"")?`<a class="btn small" href="${esc(x.link)}" target="_blank" rel="noopener">▶ فتح الرابط</a>`:""}</div>`;
+    const a=answers[x.id], answered=a!==undefined;
+    return `<div class="box item"><div class="row"><span class="name pre">${i+1}. ${esc(x.question)}</span>${tools("question",x.id)}</div>
+      ${x.options.map((o,j)=>`<button class="opt ${answered?(j==x.correct?"right":j==a?"wrong":""):""}" data-act="answer" data-id="${esc(x.id)}" data-n="${j}">${esc(o)}</button>`).join("")}
+      ${answered?`<p class="pre">${a==x.correct?"✅ برافو، إجابة صح!":"❌ إجابة غلط، الصح متعلّم بالأخضر."}${x.note?"\n"+esc(x.note):""}</p>`:""}</div>`;
+  }).join("") || '<p class="empty">لسه مفيش حاجة هنا ✨</p>';
+  $("#app").innerHTML = html;
+}
+const size=n=>!n?"":n>1048576?(n/1048576).toFixed(1)+" MB":Math.ceil(n/1024)+" KB";
+
+/* ---------- النوافذ ---------- */
+function ask(title, fields, save){
+  const f=$("#form");
+  f.innerHTML=`<h2>${title}</h2>`+fields.map(x=>`<label>${x.label}</label>`+(
+    x.type=="textarea"?`<textarea name="${x.name}" rows="4" ${x.req?"required":""}>${esc(x.value)}</textarea>`:
+    x.type=="file"?`<input type="file" name="${x.name}" multiple required>`:
+    `<input type="${x.type||"text"}" name="${x.name}" value="${esc(x.value)}" ${x.req?"required":""}>`)).join("")+
+    `<p style="margin-top:16px"><button class="gold">حفظ</button> <button type="button" id="cancel">إلغاء</button></p>`;
+  $("#cancel").onclick=()=>$("#dlg").close();
+  f.onsubmit=async e=>{
+    e.preventDefault();
+    const b=f.querySelector(".gold"); b.disabled=true; b.textContent="جاري الحفظ...";
+    try{await save(new FormData(f));$("#dlg").close();toast("تم ✨")}
+    catch(err){toast("حصل خطأ: "+err.message);b.disabled=false;b.textContent="حفظ"}
+    await load();
+  };
+  $("#dlg").showModal();
+}
+
+/* ---------- الحفظ والحذف ---------- */
+async function put(table,row,id){
+  if(demo){ if(id)Object.assign(data[table].find(x=>x.id==id),row); else data[table].push({id:crypto.randomUUID(),...row}); return }
+  const q = id ? sb.from(table).update(row).eq("id",id) : sb.from(table).insert(row);
+  if(!check(await q.select()).data.length) throw new Error("مش مسموح. اتأكدي من إيميل الأدمن.");
+}
+async function removeStored(files){
+  const paths=files.map(f=>f.path).filter(Boolean);
+  if(!demo && paths.length) check(await sb.storage.from("files").remove(paths));
+}
+async function del(table,id){
+  if(!confirm("متأكدة إنك عايزة تحذفي؟"))return;
+  try{
+    if(table=="files") await removeStored(data.files.filter(f=>f.id==id));
+    if(table=="subjects") await removeStored(data.files.filter(f=>f.subject_id==id));
+    if(demo){
+      data[table]=data[table].filter(x=>x.id!=id);
+      if(table=="subjects")for(const t of ["files","lessons","questions"])data[t]=data[t].filter(x=>x.subject_id!=id);
+    } else if(!check(await sb.from(table).delete().eq("id",id).select()).data.length) throw new Error("مش مسموح");
+    toast("اتحذف");
+  }catch(e){toast("حصل خطأ: "+e.message)}
+  await load();
+}
+
+const forms={
+  subject(x={}){ask(x.id?"تعديل المادة":"مادة جديدة",[
+    {name:"name",label:"اسم المادة",value:x.name,req:1},
+    {name:"icon",label:"إيموجي للمادة",value:x.icon||"📚"}],
+    d=>put("subjects",{name:d.get("name"),icon:d.get("icon")},x.id))},
+  file(x){
+    if(x) return ask("تعديل اسم الملف",[{name:"name",label:"الاسم",value:x.name,req:1}],d=>put("files",{name:d.get("name")},x.id));
+    ask("رفع ملفات",[{name:"f",label:"اختاري ملف أو أكتر (لحد 50 ميجا للملف)",type:"file"}],async d=>{
+      for(const file of d.getAll("f")){
+        const ext=(file.name.match(/\.[a-zA-Z0-9]+$/)||[""])[0];
+        const path=crypto.randomUUID()+ext;
+        const row={subject_id:current,category:tab,name:file.name,size:file.size,path};
+        if(demo){row.blob=URL.createObjectURL(file);await put("files",row);continue}
+        check(await sb.storage.from("files").upload(path,file));
+        try{await put("files",row)}catch(e){await removeStored([row]);throw e}
+      }
+    })},
+  lesson(x={}){ask(x.id?"تعديل الشرح":"شرح جديد",[
+    {name:"title",label:"العنوان",value:x.title,req:1},
+    {name:"body",label:"الشرح",type:"textarea",value:x.body},
+    {name:"link",label:"رابط فيديو أو مصدر (اختياري)",type:"url",value:x.link}],
+    d=>put("lessons",{subject_id:current,title:d.get("title"),body:d.get("body"),link:d.get("link")},x.id))},
+  question(x={}){ask(x.id?"تعديل السؤال":"سؤال جديد",[
+    {name:"question",label:"السؤال",type:"textarea",value:x.question,req:1},
+    {name:"options",label:"الاختيارات (كل اختيار في سطر)",type:"textarea",value:(x.options||[]).join("\n"),req:1},
+    {name:"correct",label:"رقم الإجابة الصح (1 = أول سطر)",type:"number",value:x.id?x.correct+1:1,req:1},
+    {name:"note",label:"توضيح الإجابة (اختياري)",type:"textarea",value:x.note}],
+    d=>{
+      const options=d.get("options").split("\n").map(s=>s.trim()).filter(Boolean), correct=Number(d.get("correct"))-1;
+      if(options.length<2||!Number.isInteger(correct)||correct<0||correct>=options.length) throw new Error("اكتبي اختيارين على الأقل ورقم إجابة صحيح");
+      delete answers[x.id];
+      return put("questions",{subject_id:current,question:d.get("question"),options,correct,note:d.get("note")},x.id);
+    })}
+};
+
+/* ---------- الأزرار ---------- */
+$("#app").onclick=e=>{
+  const el=e.target.closest("[data-act]"); if(!el)return;
+  const {act,id,n}=el.dataset;
+  if(act=="open"){current=id;tab="theory";scrollTo(0,0)}
+  else if(act=="home")current=null;
+  else if(act=="tab")tab=id;
+  else if(act=="answer"){if(!(id in answers))answers[id]=Number(n)}
+  else if(act=="reset")data.questions.filter(q=>q.subject_id==current).forEach(q=>delete answers[q.id]);
+  else if(act=="download"){
+    const f=data.files.find(x=>x.id==id), a=document.createElement("a");
+    a.href=demo?f.blob:sb.storage.from("files").getPublicUrl(f.path,{download:f.name}).data.publicUrl;
+    a.download=f.name;a.click();return;
+  } else {
+    const [verb,kind]=act.split("-"), table=kind+"s";
+    if(verb=="del")return del(table,id);
+    return forms[kind](verb=="edit"?data[table].find(x=>x.id==id):undefined);
+  }
+  render();
+};
+$("#app").onkeydown=e=>{if(e.key=="Enter"&&e.target.matches(".subject"))e.target.click()};
+
+/* ---------- دخول الأدمن ---------- */
+async function setSession(session){
+  admin=false;
+  if(session){const r=await sb.rpc("is_admin");admin=r.data===true}
+  render();
+}
+$("#auth").onclick=async()=>{
+  if(admin){ if(demo){admin=false;return render()} await sb.auth.signOut(); return setSession(null) }
+  if(demo){admin=true;toast("أدمن (معاينة)");return render()}
+  ask("دخول الأدمن",[{name:"email",label:"الإيميل",type:"email",req:1},{name:"pass",label:"الباسورد",type:"password",req:1}],async d=>{
+    const r=check(await sb.auth.signInWithPassword({email:d.get("email"),password:d.get("pass")}));
+    await setSession(r.data.session);
+    if(!admin) throw new Error("الإيميل ده مش أدمن");
+  });
+};
+
+(async()=>{ await load(); if(!demo) await setSession((await sb.auth.getSession()).data.session) })();
+</script>
+</body>
+</html>
