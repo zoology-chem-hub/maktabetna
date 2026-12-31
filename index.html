@@ -3,52 +3,212 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#3d060d">
+<meta name="theme-color" content="#140407">
 <title>مكتبتنا</title>
-<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Amiri:wght@600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{--wine:#5a0a14;--deep:#24040a;--card:#3a0811;--gold:#c09a3e;--light:#ecd694;--text:#f7ecd9;--muted:#cdb39a}
+:root{
+  --obsidian:#0b080a;
+  --crimson:#4a0712;
+  --blood:#6e0b1b;
+  --card:#160a0e;
+  --gold:#d4af5a;
+  --light:#f3dfb0;
+  --text:#f6efe4;
+  --muted:#c7b39d;
+  --line:rgba(212,175,90,.28);
+}
 *{box-sizing:border-box;margin:0;padding:0}
 [hidden]{display:none!important}
-body{font-family:Tajawal,sans-serif;color:var(--text);background:radial-gradient(ellipse at top,#6e0f1c,var(--deep) 70%) fixed;min-height:100vh;line-height:1.7}
-.wrap{max-width:980px;margin:auto;padding:16px}
-header{text-align:center;padding:30px 0 20px;position:relative}
-h1{font-family:'Aref Ruqaa',serif;font-size:clamp(2.2rem,9vw,3.6rem);background:linear-gradient(#f6e3a6,#a77f27);-webkit-background-clip:text;background-clip:text;color:transparent}
-.orn{display:flex;align-items:center;gap:10px;justify-content:center;color:var(--gold)}
-.orn:before,.orn:after{content:"";height:1px;width:70px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
-.sub{color:var(--muted)}
-h2{font-family:'Aref Ruqaa',serif;color:var(--light);margin:8px 0 14px;font-size:1.8rem}
-.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
-.box{background:linear-gradient(160deg,#4a0a15,#2d050c);border:1px solid #c09a3e66;border-radius:16px;box-shadow:0 8px 24px #0006,inset 0 0 0 3px #24040a,inset 0 0 0 4px #c09a3e33;padding:16px}
-.subject{cursor:pointer;text-align:center;padding:24px 10px;transition:.2s}
-.subject:hover{transform:translateY(-3px);border-color:var(--light)}
-.icon{font-size:2.4rem;display:block}
-button,.btn{font:700 .95rem Tajawal,sans-serif;border:1px solid var(--gold);border-radius:30px;padding:8px 18px;cursor:pointer;background:transparent;color:var(--light);text-decoration:none;display:inline-block}
-.gold{background:linear-gradient(#ecd28a,#a9822b);color:#2b0409;border:0}
-.small{padding:4px 12px;font-size:.82rem}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 0 14px}
+body{
+  font-family:Tajawal,sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(circle at 50% -12%, rgba(110,11,27,.45), transparent 55%),
+    radial-gradient(circle at 85% 20%, rgba(74,7,18,.24), transparent 45%),
+    linear-gradient(180deg, #090608 0%, var(--obsidian) 60%, #070406 100%) fixed;
+  min-height:100vh;
+  line-height:1.75;
+  overflow-x:hidden;
+}
+/* شبكة علمية خفيفة */
+body::before{
+  content:"";
+  position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(212,175,90,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(212,175,90,.045) 1px, transparent 1px);
+  background-size:44px 44px;
+  mask-image:radial-gradient(circle at 50% 25%, #000 18%, transparent 84%);
+}
+/* رموز علمية عائمة في الخلفية (كلاسيك مودرن ومش مزعجة) */
+.bg-motifs{
+  position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;
+}
+.motif{
+  position:absolute;
+  stroke:var(--gold);fill:none;stroke-width:1.25;
+  opacity:.14;
+  filter:drop-shadow(0 0 10px rgba(212,175,90,.12));
+  animation:drift 16s ease-in-out infinite;
+}
+.m1{top:10%;right:5%;width:120px;animation-delay:0s}
+.m2{top:22%;left:4%;width:105px;animation-delay:-4s}
+.m3{bottom:14%;right:7%;width:112px;animation-delay:-8s}
+.m4{bottom:18%;left:6%;width:118px;animation-delay:-12s}
+@keyframes drift{
+  0%,100%{transform:translateY(0) rotate(0deg)}
+  50%{transform:translateY(-14px) rotate(5deg)}
+}
+
+.wrap{max-width:1000px;margin:auto;padding:18px 16px 28px;position:relative;z-index:1}
+
+header{
+  text-align:center;
+  padding:34px 20px 26px;
+  margin-bottom:18px;
+  border-radius:24px;
+  background:linear-gradient(165deg, rgba(74,7,18,.34), rgba(14,9,12,.94) 62%);
+  border:1px solid var(--line);
+  box-shadow:0 18px 45px rgba(0,0,0,.62), inset 0 0 0 1px rgba(243,223,176,.08);
+  position:relative;
+}
+/* زوايا ذهبية كلاسيكية للهيدر */
+header::before,header::after{
+  content:"";position:absolute;width:28px;height:28px;pointer-events:none;
+  border-color:rgba(212,175,90,.65);border-style:solid;
+}
+header::before{top:12px;right:12px;border-width:2px 2px 0 0;border-radius:0 10px 0 0}
+header::after{bottom:12px;left:12px;border-width:0 0 2px 2px;border-radius:0 0 0 10px}
+
+.lab-strip{
+  display:inline-flex;align-items:center;gap:14px;
+  padding:7px 18px;border-radius:999px;
+  border:1px solid rgba(212,175,90,.3);
+  background:rgba(11,8,10,.76);margin-bottom:12px;
+  cursor:pointer;transition:.25s ease;
+}
+.lab-strip:hover{border-color:var(--light);box-shadow:0 0 18px rgba(212,175,90,.2)}
+.lab-strip svg{
+  width:20px;height:20px;stroke:var(--gold);fill:none;stroke-width:1.5;
+  transition:transform .35s ease, stroke .3s ease;
+}
+.lab-strip.pulse svg{transform:scale(1.18);stroke:var(--light)}
+.atom-orbit{animation:orbit 22s linear infinite;transform-origin:12px 12px}
+@keyframes orbit{to{transform:rotate(360deg)}}
+
+h1{
+  font-family:'Aref Ruqaa',serif;
+  font-size:clamp(2.3rem,9vw,3.85rem);
+  background:linear-gradient(180deg, #fff1c4 0%, var(--gold) 55%, #8e651b 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 16px rgba(110,11,27,.48));
+}
+.orn{display:flex;align-items:center;gap:12px;justify-content:center;color:var(--gold);margin:6px 0}
+.orn:before,.orn:after{content:"";height:1px;width:82px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.sub{color:var(--muted);font-family:'Amiri',serif;font-size:1.15rem}
+
+h2{font-family:'Amiri',serif;color:var(--light);margin:10px 0 16px;font-size:1.95rem;font-weight:700}
+
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fill,minmax(172px,1fr))}
+.box{
+  background:linear-gradient(155deg, rgba(66,8,18,.34), rgba(16,10,13,.96) 60%);
+  border:1px solid var(--line);border-radius:20px;
+  box-shadow:0 12px 28px rgba(0,0,0,.52), inset 0 0 0 1px rgba(212,175,90,.07);
+  padding:18px;transition:transform .24s ease, border-color .24s ease, box-shadow .24s ease;
+  position:relative;overflow:hidden;
+}
+.box::after{
+  content:"";position:absolute;top:8px;left:8px;width:14px;height:14px;
+  border-top:1.5px solid rgba(212,175,90,.48);border-right:1.5px solid rgba(212,175,90,.48);
+  border-radius:0 6px 0 0;pointer-events:none;
+}
+.subject{cursor:pointer;text-align:center;padding:26px 14px}
+.subject:hover{transform:translateY(-4px);border-color:var(--light);box-shadow:0 16px 34px rgba(0,0,0,.68),0 0 20px rgba(110,11,27,.4)}
+.icon{font-size:2.45rem;display:block;margin-bottom:6px;transition:transform .25s ease}
+.subject:hover .icon{transform:scale(1.08)}
+
+button,.btn{
+  font:700 .95rem Tajawal,sans-serif;border:1px solid rgba(212,175,90,.55);border-radius:14px;
+  padding:9px 18px;cursor:pointer;background:rgba(20,10,14,.75);color:var(--light);
+  text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:.2s;
+}
+button:hover,.btn:hover{border-color:var(--light);background:rgba(110,11,27,.34)}
+.gold{background:linear-gradient(135deg,#f3dc9b 0%,var(--gold) 52%,#9a7020 100%);color:#170508;border:0}
+.gold:hover{background:linear-gradient(135deg,#fff0be 0%,#e1bc65 55%,#ab7f28 100%)}
+.small{padding:5px 13px;font-size:.83rem;border-radius:11px}
+
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:6px 0 16px;scrollbar-width:thin}
 .tabs button{white-space:nowrap}
-.item{margin-bottom:12px}
+.item{margin-bottom:14px}
 .row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .name{font-weight:700;overflow-wrap:anywhere}
 .pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
 .meta{color:var(--muted);font-size:.85rem}
-.empty{text-align:center;color:var(--muted);padding:36px 10px}
-.opt{display:block;width:100%;text-align:right;margin-top:8px;border-radius:12px;color:var(--text);font-weight:500}
-.right{background:#1f5c34!important;border-color:#72d692!important}
-.wrong{background:#8d1b22!important;border-color:#ff8a8a!important}
-dialog{margin:auto;width:min(440px,92vw);max-height:90vh;background:var(--card);color:var(--text);border:1px solid var(--gold);border-radius:18px;padding:20px}
-dialog::backdrop{background:#000b}
-label{display:block;margin:10px 0 4px;color:var(--light)}
-input,textarea,select{width:100%;font:1rem Tajawal,sans-serif;padding:10px;border-radius:10px;border:1px solid #c09a3e77;background:#1d0307;color:var(--text)}
-footer{text-align:center;padding:30px 0}
-#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--light);color:#2b0409;padding:8px 20px;border-radius:20px;font-weight:700;display:none;z-index:9;max-width:92vw;text-align:center}
-.demo{margin-bottom:14px;border:1px dashed var(--gold);border-radius:10px;padding:8px;text-align:center;font-size:.85rem;color:var(--light)}
+.empty{text-align:center;color:var(--muted);padding:42px 16px;border:1px dashed rgba(212,175,90,.24);border-radius:20px;background:rgba(15,9,12,.55)}
+.opt{display:block;width:100%;text-align:right;margin-top:8px;border-radius:13px;color:var(--text);font-weight:500}
+.right{background:#194d2c!important;border-color:#72d692!important}
+.wrong{background:#6e111b!important;border-color:#ff8a8a!important}
+
+dialog{margin:auto;width:min(450px,92vw);max-height:90vh;background:linear-gradient(165deg,#250b13,#11080c);color:var(--text);border:1px solid var(--gold);border-radius:22px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.85)}
+dialog::backdrop{background:rgba(0,0,0,.78);backdrop-filter:blur(4px)}
+label{display:block;margin:11px 0 4px;color:var(--light)}
+input,textarea,select{width:100%;font:1rem Tajawal,sans-serif;padding:10px 12px;border-radius:12px;border:1px solid rgba(212,175,90,.42);background:#0a0507;color:var(--text)}
+footer{text-align:center;padding:34px 0 12px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#f3dc9b,var(--gold));color:#170508;padding:9px 22px;border-radius:999px;font-weight:700;display:none;z-index:9;max-width:92vw;text-align:center}
+.demo{margin-bottom:14px;border:1px dashed rgba(212,175,90,.45);border-radius:14px;padding:9px;text-align:center;font-size:.85rem;color:var(--light);background:rgba(74,7,18,.28)}
 </style>
 </head>
 <body>
+<div class="bg-motifs" aria-hidden="true">
+  <!-- حلزون DNA / حيوان -->
+  <svg class="motif m1" viewBox="0 0 120 120">
+    <path d="M35 12 C85 30, 35 55, 85 75 C35 95, 85 108, 60 114"/>
+    <path d="M85 12 C35 30, 85 55, 35 75 C85 95, 35 108, 60 114"/>
+    <line x1="45" y1="26" x2="75" y2="26"/><line x1="45" y1="62" x2="75" y2="62"/><line x1="45" y1="90" x2="75" y2="90"/>
+  </svg>
+  <!-- قارورة كيمياء -->
+  <svg class="motif m2" viewBox="0 0 120 120">
+    <path d="M46 18h28M52 18v26L22 96a10 10 0 0 0 8.8 14h58.4a10 10 0 0 0 8.8-14L68 44V18"/>
+    <circle cx="52" cy="84" r="5"/><circle cx="70" cy="74" r="3.5"/><circle cx="63" cy="94" r="4"/>
+  </svg>
+  <!-- حلقة بنزين / كيمياء -->
+  <svg class="motif m3" viewBox="0 0 120 120">
+    <polygon points="60,14 102,38 102,82 60,106 18,82 18,38"/>
+    <circle cx="60" cy="60" r="21"/>
+  </svg>
+  <!-- ذرة / إلكترونات -->
+  <svg class="motif m4" viewBox="0 0 120 120">
+    <circle cx="60" cy="60" r="7"/>
+    <ellipse cx="60" cy="60" rx="46" ry="18" transform="rotate(28 60 60)"/>
+    <ellipse cx="60" cy="60" rx="46" ry="18" transform="rotate(-28 60 60)"/>
+    <ellipse cx="60" cy="60" rx="46" ry="18" transform="rotate(90 60 60)"/>
+  </svg>
+</div>
+
 <div class="wrap">
 <header>
+  <div class="lab-strip" id="labStrip" title="اضغطي لتنشيط النبض">
+    <svg viewBox="0 0 24 24">
+      <g class="atom-orbit">
+        <circle cx="12" cy="12" r="2.2"/>
+        <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(35 12 12)"/>
+        <ellipse cx="12" cy="12" rx="9.5" ry="3.8" transform="rotate(-35 12 12)"/>
+      </g>
+    </svg>
+    <svg viewBox="0 0 24 24">
+      <path d="M9 3h6M10 3v5.5L5.2 17a2 2 0 0 0 1.7 3h10.2a2 2 0 0 0 1.7-3L14 8.5V3"/>
+      <path d="M8 14.5h8"/>
+    </svg>
+    <span class="meta">علم الحيوان • الكيمياء</span>
+    <svg viewBox="0 0 24 24">
+      <polygon points="12,3 20,7.5 20,16.5 12,21 4,16.5 4,7.5"/>
+      <circle cx="12" cy="12" r="3.5"/>
+    </svg>
+    <svg viewBox="0 0 24 24">
+      <path d="M3 13h4l2.2-5 3.6 9 2.2-4H21"/>
+    </svg>
+  </div>
   <h1 id="title"></h1>
   <div class="orn">✦</div>
   <p class="sub" id="slogan"></p>
@@ -65,8 +225,8 @@ footer{text-align:center;padding:30px 0}
 /* ========= الإعدادات: عدلي السطور دي بس ========= */
 const SITE_NAME    = "مكتبتنا";
 const SLOGAN       = "وقل ربِّ زدني علمًا";
-const SUPABASE_URL = "https://flpbtneqygsiypuweahc.supabase.co";   // Project URL
-const SUPABASE_KEY = "sb_publishable_4ecRA-IZlMTfz-9-M-SlNg__lcAds4P";   // Publishable key (أو anon key) - مش الـ secret
+const SUPABASE_URL = "https://flpbtneqygsiypuweahc.supabase.co";
+const SUPABASE_KEY = "sb_publishable_4ecRA-IZlMTfz-9-M-SlNg__lcAds4P";
 /* ================================================ */
 
 const demo = !SUPABASE_URL || !SUPABASE_KEY;
@@ -86,6 +246,11 @@ if (demo) data = {
 $("#title").textContent = document.title = SITE_NAME;
 $("#slogan").textContent = SLOGAN;
 $("#demo").hidden = !demo;
+$("#labStrip").onclick = () => {
+  const el = $("#labStrip");
+  el.classList.add("pulse");
+  setTimeout(() => el.classList.remove("pulse"), 420);
+};
 
 function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(t.timer);t.timer=setTimeout(()=>t.style.display="none",3500)}
 function check(r){if(r.error)throw r.error;return r}
@@ -108,7 +273,6 @@ async function load(){
   render();
 }
 
-/* ---------- العرض ---------- */
 const btn=(act,id,label,cls="small")=>`<button type="button" class="${cls}" data-act="${act}" data-id="${esc(id)}">${label}</button>`;
 const tools=(kind,id)=>admin?`<span>${btn("edit-"+kind,id,"تعديل")} ${btn("del-"+kind,id,"حذف")}</span>`:"";
 
@@ -120,14 +284,14 @@ function render(){
     $("#app").innerHTML = `<div class="row"><h2>المواد</h2>${admin?btn("add-subject","","+ مادة جديدة","gold"):""}</div>`+
       (data.subjects.length ? `<div class="grid">${data.subjects.map(x=>`
         <div class="box subject" data-act="open" data-id="${esc(x.id)}" tabindex="0" role="button">
-          <span class="icon">${esc(x.icon||"📚")}</span><div class="name">${esc(x.name)}</div>${tools("subject",x.id)}
+          <span class="icon">${esc(x.icon||"🧬")}</span><div class="name">${esc(x.name)}</div>${tools("subject",x.id)}
         </div>`).join("")}</div>` : '<p class="empty">لسه مفيش مواد ✨</p>');
     return;
   }
   const isFile = ["theory","practical","exam"].includes(tab);
   const list = (isFile ? data.files.filter(f=>f.category==tab) : data[tab]).filter(x=>x.subject_id==current);
   let html = `<div class="row">${btn("home","","→ كل المواد")}</div>
-    <h2>${esc(s.icon||"📚")} ${esc(s.name)}</h2>
+    <h2>${esc(s.icon||"🧬")} ${esc(s.name)}</h2>
     <nav class="tabs">${Object.entries(TABS).map(([k,v])=>btn("tab",k,v,k==tab?"gold":"")).join("")}</nav>`;
   if(admin) html += `<p class="item">${btn("add-"+(isFile?"file":tab.slice(0,-1)),"",isFile?"+ رفع ملفات":tab=="lessons"?"+ شرح جديد":"+ سؤال جديد","gold")}</p>`;
   if(tab=="questions" && list.length){
@@ -148,7 +312,6 @@ function render(){
 }
 const size=n=>!n?"":n>1048576?(n/1048576).toFixed(1)+" MB":Math.ceil(n/1024)+" KB";
 
-/* ---------- النوافذ ---------- */
 function ask(title, fields, save){
   const f=$("#form");
   f.innerHTML=`<h2>${title}</h2>`+fields.map(x=>`<label>${x.label}</label>`+(
@@ -167,7 +330,6 @@ function ask(title, fields, save){
   $("#dlg").showModal();
 }
 
-/* ---------- الحفظ والحذف ---------- */
 async function put(table,row,id){
   if(demo){ if(id)Object.assign(data[table].find(x=>x.id==id),row); else data[table].push({id:crypto.randomUUID(),...row}); return }
   const q = id ? sb.from(table).update(row).eq("id",id) : sb.from(table).insert(row);
@@ -194,7 +356,7 @@ async function del(table,id){
 const forms={
   subject(x={}){ask(x.id?"تعديل المادة":"مادة جديدة",[
     {name:"name",label:"اسم المادة",value:x.name,req:1},
-    {name:"icon",label:"إيموجي للمادة",value:x.icon||"📚"}],
+    {name:"icon",label:"إيموجي للمادة",value:x.icon||"🧬"}],
     d=>put("subjects",{name:d.get("name"),icon:d.get("icon")},x.id))},
   file(x){
     if(x) return ask("تعديل اسم الملف",[{name:"name",label:"الاسم",value:x.name,req:1}],d=>put("files",{name:d.get("name")},x.id));
@@ -226,7 +388,6 @@ const forms={
     })}
 };
 
-/* ---------- الأزرار ---------- */
 $("#app").onclick=e=>{
   const el=e.target.closest("[data-act]"); if(!el)return;
   const {act,id,n}=el.dataset;
@@ -248,7 +409,6 @@ $("#app").onclick=e=>{
 };
 $("#app").onkeydown=e=>{if(e.key=="Enter"&&e.target.matches(".subject"))e.target.click()};
 
-/* ---------- دخول الأدمن ---------- */
 async function setSession(session){
   admin=false;
   try{
