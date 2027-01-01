@@ -157,10 +157,46 @@ input,textarea,select{width:100%;font:1rem Tajawal,sans-serif;padding:10px 12px;
 footer{text-align:center;padding:34px 0 12px}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#f3dc9b,var(--gold));color:#170508;padding:9px 22px;border-radius:999px;font-weight:700;display:none;z-index:9;max-width:92vw;text-align:center}
 .demo{margin-bottom:14px;border:1px dashed rgba(212,175,90,.45);border-radius:14px;padding:9px;text-align:center;font-size:.85rem;color:var(--light);background:rgba(74,7,18,.28)}
+
+/* أشكال ثري دي */
+.stage{display:flex;justify-content:center;align-items:center;gap:clamp(22px,8vw,70px);margin-top:18px;height:150px;perspective:700px;direction:ltr}
+.dna{position:relative;width:64px;height:140px}
+.dna span{position:absolute;left:0;width:100%;height:10px;top:calc(var(--i)*13px)}
+.dna i,.dna b{position:absolute;top:0;left:27px;width:11px;height:11px;border-radius:50%;animation:helix 3.2s linear infinite;animation-delay:calc(var(--i)*-.27s)}
+.dna i{background:radial-gradient(circle at 30% 30%,#fff3c9,#d4af5a 45%,#6b4a10)}
+.dna b{background:radial-gradient(circle at 30% 30%,#ff9aa5,#9c1026 50%,#3a040c);animation-delay:calc(var(--i)*-.27s - 1.6s)}
+@keyframes helix{
+  0%{transform:translateX(-26px) scale(1)}
+  25%{transform:translateX(0) scale(1.35);z-index:2}
+  50%{transform:translateX(26px) scale(1)}
+  75%{transform:translateX(0) scale(.6);z-index:0}
+  100%{transform:translateX(-26px) scale(1)}
+}
+.atom{position:relative;width:96px;height:96px;}
+.atom span{transform:rotate(var(--r)) rotateX(68deg);position:absolute;inset:0;border:2px solid rgba(212,175,90,.75);border-radius:50%;animation:orbit3d 3.5s linear infinite}
+.atom span::after{content:"";position:absolute;top:-6px;left:41px;width:11px;height:11px;border-radius:50%;background:#fff0be;box-shadow:0 0 12px #f3dc9b}
+.atom em{position:absolute;top:33px;left:33px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 32% 30%,#ffb3bc,#a3122a 45%,#30030a);box-shadow:0 0 22px rgba(200,30,60,.7)}
+@keyframes orbit3d{from{transform:rotate(var(--r)) rotateX(68deg) rotateZ(0)}to{transform:rotate(var(--r)) rotateX(68deg) rotateZ(360deg)}}
+.cube{position:relative;width:64px;height:64px;transform-style:preserve-3d;animation:spinCube 14s linear infinite}
+.cube span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 1.4rem Georgia,serif;color:#ffe9b0;border:2px solid #d4af5a;border-radius:8px;background:linear-gradient(135deg,rgba(150,18,40,.85),rgba(45,3,10,.9));box-shadow:inset 0 0 16px rgba(212,175,90,.4)}
+.cube span:nth-child(1){transform:translateZ(32px)}
+.cube span:nth-child(2){transform:rotateY(180deg) translateZ(32px)}
+.cube span:nth-child(3){transform:rotateY(90deg) translateZ(32px)}
+.cube span:nth-child(4){transform:rotateY(-90deg) translateZ(32px)}
+.cube span:nth-child(5){transform:rotateX(90deg) translateZ(32px)}
+.cube span:nth-child(6){transform:rotateX(-90deg) translateZ(32px)}
+@keyframes spinCube{from{transform:rotateX(-22deg) rotateY(0)}to{transform:rotateX(-22deg) rotateY(360deg)}}
+.orb{position:absolute;width:var(--s);height:var(--s);border-radius:50%;opacity:.55;background:radial-gradient(circle at 30% 28%,#fff0c2,#c9a24a 22%,#7a0d20 55%,#1d0207 80%);box-shadow:0 10px 25px rgba(0,0,0,.6);animation:drift 11s ease-in-out infinite}
+.credit{margin-top:18px;font:italic 700 1rem Georgia,serif;letter-spacing:1px;color:var(--gold);direction:ltr}
+@media (prefers-reduced-motion:reduce){.motif,.orb,.atom span,.cube,.atom-orbit,.dna i,.dna b{animation:none}}
 </style>
 </head>
 <body>
 <div class="bg-motifs" aria-hidden="true">
+  <span class="orb" style="--s:34px;top:6%;left:9%;animation-delay:-0s"></span>
+  <span class="orb" style="--s:18px;top:40%;right:3%;animation-delay:-3s"></span>
+  <span class="orb" style="--s:26px;top:63%;left:3%;animation-delay:-6s"></span>
+  <span class="orb" style="--s:44px;top:86%;right:14%;animation-delay:-2s"></span>
   <!-- حلزون DNA / حيوان -->
   <svg class="motif m1" viewBox="0 0 120 120">
     <path d="M35 12 C85 30, 35 55, 85 75 C35 95, 85 108, 60 114"/>
@@ -212,10 +248,15 @@ footer{text-align:center;padding:34px 0 12px}
   <h1 id="title"></h1>
   <div class="orn">✦</div>
   <p class="sub" id="slogan"></p>
+  <div class="stage" aria-hidden="true">
+    <div class="dna"><span style="--i:0"><i></i><b></b></span><span style="--i:1"><i></i><b></b></span><span style="--i:2"><i></i><b></b></span><span style="--i:3"><i></i><b></b></span><span style="--i:4"><i></i><b></b></span><span style="--i:5"><i></i><b></b></span><span style="--i:6"><i></i><b></b></span><span style="--i:7"><i></i><b></b></span><span style="--i:8"><i></i><b></b></span><span style="--i:9"><i></i><b></b></span><span style="--i:10"><i></i><b></b></span></div>
+    <div class="atom"><span style="--r:0deg"></span><span style="--r:60deg"></span><span style="--r:120deg"></span><em></em></div>
+    <div class="cube"><span>H</span><span>O</span><span>C</span><span>N</span><span>Na</span><span>Fe</span></div>
+  </div>
 </header>
 <div id="demo" class="demo" hidden>وضع المعاينة: أي تعديل هنا مش بيتحفظ. ربطي الموقع بـ Supabase علشان يشتغل بجد.</div>
 <main id="app"><p class="empty">لحظة واحدة...</p></main>
-<footer><button id="auth" class="small" hidden>دخول الأدمن</button></footer>
+<footer><button id="auth" class="small" hidden>دخول الأدمن</button><p class="credit" lang="en">Created by Dr. Zainab</p></footer>
 </div>
 <dialog id="dlg"><form id="form"></form></dialog>
 <div id="toast"></div>
